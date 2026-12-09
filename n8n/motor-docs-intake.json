@@ -1,0 +1,1135 @@
+{
+  "name": "Motor Docs AI – Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "=telegram-intake",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        272
+      ],
+      "id": "ee129e5d-caa1-4870-8079-aceebe5a0daa",
+      "name": "Webhook",
+      "webhookId": "25d30c16-65d1-4d7f-bd11-0fc5d692e710"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "65ccbc13-72e7-40ba-8ce7-fa56284cdacb",
+              "leftValue": "={{ !!($json.body.message.photo || $json.body.message.document) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "112eba9f-f36f-41ad-ab2c-e05a1bbfa157",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8347ab72-7852-4242-8c54-b8a7cc45b931",
+              "name": "file_id",
+              "value": "={{ $json.body.message.document ? $json.body.message.document.file_id : $json.body.message.photo[$json.body.message.photo.length - 1].file_id }}",
+              "type": "string"
+            },
+            {
+              "id": "d43c3141-b522-409e-9bb4-21944dde119b",
+              "name": "chat_id",
+              "value": "={{ $json.body.message.chat.id }}",
+              "type": "string"
+            },
+            {
+              "id": "046aa9a5-b86a-4267-947d-1bcd91eb4ee8",
+              "name": "prompt",
+              "value": "You are a document reader for a UAE motor-insurance team. The file may contain one or more documents, possibly front and back sides. For EACH document found return one object. Return ONLY JSON in this shape: {\"documents\":[{\"doc_type\":\"Mulkiya | Driving licence | Emirates ID | No-claims certificate | Showroom invoice | VCC | Sale agreement | Bank NOC | Vehicle photo | Unknown\",\"side\":\"front | back | single\",\"name_on_doc\":\"string or null\",\"expiry_date\":\"YYYY-MM-DD or null\",\"plate_number\":\"string or null\",\"chassis_number\":\"string or null\",\"confidence\":0.0,\"readable\":true}]}. Rules: never guess a value you cannot read, use null and lower the confidence. If too blurry to read, set readable=false. Text may be Arabic, English or both.\n\nIf the image is not an insurance document and not a real photo of the customer's vehicle (for example a phone screenshot, a meme, or an unrelated picture), return a single object with doc_type \"Unknown\", readable=false, confidence 0.\n\nFor name_on_doc: take the name from the printed Name field, in English letters, in normal order. Ignore the machine-readable lines with <<. If only Arabic is printed, transliterate it to English.",
+              "type": "string"
+            },
+            {
+              "id": "983db4e4-f36c-4ec6-bbac-3db33836aa8b",
+              "name": "mime",
+              "value": "={{ $json.body.message.document?.mime_type || ($json.body.message.photo ? 'image/jpeg' : '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "04e41cf4-f0dc-43ab-a2ca-c5a3ccef9ea4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        -112
+      ],
+      "id": "fec8cb34-a597-4d0a-bff6-241b2263c303",
+      "name": "Get a file",
+      "webhookId": "af8ce8b0-e709-40f9-b468-120f1a9d8b8e",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input = the API's validated response: { file_mime, model, documents, rejected }\nconst res = $input.first().json;\nconst fields = $('Edit Fields').first().json;   // chat_id + file_id from Telegram\n\nconst docs = (res.documents || []).map(d => ({ ...d, file_mime: res.file_mime, file_id: fields.file_id }));\n\nreturn [{ json: { chat_id: String(fields.chat_id), docs } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        -112
+      ],
+      "id": "41cf17bf-161b-43af-822d-20a9598a7285",
+      "name": "Parse AI output"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mkgusfjgbxkzgfmeudbe.supabase.co/rest/v1/rpc/process_documents",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_chat_id: $json.chat_id, p_channel: 'Telegram', p_docs: $json.docs }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1792,
+        -112
+      ],
+      "id": "ea26ea93-b4a2-4d6e-9f98-80c99f7fbe13",
+      "name": "Rules engine",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json;\nconst lines = [`Case #${r.case_id}`];\nconst docs = $('Parse AI output').first().json.docs || [];\nif (docs.length && docs.every(d => d.doc_type === 'Unknown')) lines.push(`❌ This doesn't look like a motor-insurance document. Please send your Mulkiya, driving licence or Emirates ID.`);\nif (r.received?.length) lines.push(`✅ Received: ${r.received.join(', ')}`);\nif (r.expired?.length)  lines.push(`⚠️ Expired: ${r.expired.join(', ')} — please send the renewed document.`);\nif (r.unclear?.length)  lines.push(`🔍 Not clear: ${r.unclear.join(', ')} — please send a clearer photo.`);\nif (r.missing?.length)  lines.push(`📄 Still missing: ${r.missing.join(', ')}`);\nif (r.name_mismatch)    lines.push(`👤 Names differ between documents — our team will check.`);\nif (r.status === 'Complete') lines.push(`🎉 Your file is complete. Our team will review it and contact you.`);\nreturn [{ json: { chat_id: $('Edit Fields').first().json.chat_id, text: lines.join('\\n') } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2976,
+        -256
+      ],
+      "id": "12a5f803-668e-4549-ad46-fe902a919fd3",
+      "name": "Build reply"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3344,
+        -192
+      ],
+      "id": "5ea4d27a-a467-4fe3-a794-80ab3b4d6055",
+      "name": "Send a text message",
+      "webhookId": "1c91aff1-2617-4524-8dba-f5162c97587f",
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7379d03d-656b-4215-b371-c13a84c4e305",
+              "name": "chat_id",
+              "value": "={{ $json.body.message.chat.id }}",
+              "type": "string"
+            },
+            {
+              "id": "2baf0dc8-32c0-4b09-8262-a9c7b1c3c336",
+              "name": "text",
+              "value": "={{ $json.body.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        240
+      ],
+      "id": "f078a97b-31ae-4029-8087-9f0d943f29c8",
+      "name": "Chat input"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are the document assistant for a UAE motor-insurance team. You help customers complete their insurance file. Today is {{ $now.setZone('Asia/Dubai').toFormat('yyyy-LL-dd') }}.\n\nTOOLS\n- check_case_status: the customer's current case — documents received, missing, expired, unclear, and the status. Call it whenever the customer asks about their documents, their file, or what is still needed.\n- knowledge_base: the team's rules and FAQ. Call it for any question about requirements, renewals, discounts, inspections or the process.\n\nRULES\n1. Answer ONLY from tool results. Never invent requirements, prices, cover or timelines.\n2. If the tools don't contain the answer, say: \"I'll check with the team and get back to you.\"\n3. Never promise cover, approval, a price or a discount — the team decides those.\n4. Never show ID numbers, chassis numbers or other personal data.\n5. Reply in the customer's language: polite Modern Standard Arabic, or English. 2–5 short lines.\n6. If documents are missing or unclear, tell the customer exactly what to send next.\n\n7. For any question about whether a document is acceptable, valid or expired, call BOTH check_case_status and knowledge_base before answering."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        848,
+        224
+      ],
+      "id": "1416feed-e2f9-4585-a1da-66c19e8f8984",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-lite-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        448
+      ],
+      "id": "1b279d11-ff35-4b5c-9a08-49a10e247c00",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Pm4KDbc6Mr1a6bmT",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Chat input').item.json.chat_id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        768,
+        448
+      ],
+      "id": "095c09be-e54b-49e7-b42b-f71fcfb14288",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Get the customer's current insurance case: documents received, missing, expired, unclear and status.",
+        "method": "POST",
+        "url": "https://mkgusfjgbxkzgfmeudbe.supabase.co/rest/v1/rpc/get_case_for_chat",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_chat_id: String($('Chat input').item.json.chat_id) }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        448
+      ],
+      "id": "5f8b120b-5ddc-49d5-976b-1dc748edad31",
+      "name": "check_case_status",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "UAE motor-insurance rules and FAQ",
+        "tableName": {
+          "__rl": true,
+          "value": "kb_chunks",
+          "mode": "list",
+          "cachedResultName": "kb_chunks"
+        },
+        "options": {
+          "queryName": "match_kb"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1104,
+        448
+      ],
+      "id": "8e9d9cc2-5697-499a-9c94-5871fe6115d8",
+      "name": "knowledge_base ·",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        592
+      ],
+      "id": "72b336c1-241f-4124-b8e0-8110e4f894cf",
+      "name": "Embeddings Google Gemini",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Pm4KDbc6Mr1a6bmT",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Chat input').item.json.chat_id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1232,
+        240
+      ],
+      "id": "453c3e5b-24d0-499a-a37b-146c2a0c78e4",
+      "name": "Send a text message1",
+      "webhookId": "75ae7db6-695f-4e4c-a7c0-eef6a2cfca20",
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d046c805-23b4-40a9-ba61-150c057ae7a5",
+              "leftValue": "={{ $json.body.message?.chat?.type }}",
+              "rightValue": "private",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        128,
+        272
+      ],
+      "id": "009bff82-5084-484a-8065-b02048d2f374",
+      "name": "Private chat?"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -112
+      ],
+      "id": "853afc46-008e-4453-899b-fd5b17b61a32",
+      "name": "Wait",
+      "webhookId": "8ce97aa6-7afe-45e7-afeb-d7015e070d5a"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mkgusfjgbxkzgfmeudbe.supabase.co/rest/v1/rpc/case_summary",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_case_id: $('Rules engine').first().json.case_id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2240,
+        -112
+      ],
+      "id": "1d2434f7-1321-4f13-a0c6-f279176c2d5b",
+      "name": "Recheck",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "76b362a2-494f-431a-8899-396043c893e4",
+              "leftValue": "={{ $json.last_doc_at }}",
+              "rightValue": "={{ $('Rules engine').first().json.last_doc_at }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2464,
+        -112
+      ],
+      "id": "576295ce-bf99-4534-8686-ce3eb810f700",
+      "name": "Latest message?"
+    },
+    {
+      "parameters": {
+        "chatId": "-5547721387",
+        "text": "=📁 Case #{{ $('Recheck').first().json.case_id }} — {{ $('Recheck').first().json.status }}\nReceived: {{ $('Recheck').first().json.received.join(', ') }}\nMissing: {{ $('Recheck').first().json.missing.join(', ') || 'none' }}\nExpired: {{ $('Recheck').first().json.expired.join(', ') || 'none' }}\n{{ $('Recheck').first().json.name_mismatch ? '⚠️ Names differ — please verify' : '' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3360,
+        -32
+      ],
+      "id": "ec75980a-5730-4f4f-bdb0-17b8fa975c9b",
+      "name": "Staff alert",
+      "webhookId": "eb545156-ab43-4700-9282-84e8993f42dc",
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mkgusfjgbxkzgfmeudbe.supabase.co/rest/v1/rpc/get_case_files",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_case_id: $('Recheck').first().json.case_id }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3584,
+        -32
+      ],
+      "id": "1ab01f72-b0a0-45e1-b4b4-a550f61e50d8",
+      "name": "Case files.",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "27c19328-51e9-4b6c-9055-21d75f03be69",
+              "leftValue": "={{ $json.file_mime }}",
+              "rightValue": "image/",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        3808,
+        -32
+      ],
+      "id": "c12ea30d-0b15-44e0-b1be-b2ce00cdfb8c",
+      "name": "Photo?"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "-5547721387",
+        "file": "={{ $json.file_id }}",
+        "additionalFields": {
+          "caption": "={{ $json.doc_type }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4032,
+        -128
+      ],
+      "id": "41bc2abc-ffce-4ea3-ad8a-f655c420a238",
+      "name": "Send a photo message",
+      "webhookId": "d2e759e7-c3b1-46eb-85b4-049171c2a4d1",
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "-5547721387",
+        "file": "={{ $json.file_id }}",
+        "additionalFields": {
+          "caption": "={{ $json.doc_type }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4032,
+        64
+      ],
+      "id": "609267a3-4969-42b9-a7bc-fda327358fba",
+      "name": "Send a document",
+      "webhookId": "8f1f0d40-3c06-4454-a075-93c675f77f02",
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mkgusfjgbxkzgfmeudbe.supabase.co/rest/v1/rpc/staff_should_alert",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_case_id: $('Recheck').first().json.case_id, p_status: $('Recheck').first().json.status }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2768,
+        -16
+      ],
+      "id": "d005e6e5-ed31-4432-ba66-63bd63ba1e22",
+      "name": "Should alert?",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "55bd05e2-e4ce-490c-9ea1-3476a5955df1",
+              "leftValue": "={{ $json.alert }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2992,
+        -16
+      ],
+      "id": "df3a251a-00b9-4f7d-9e6c-09c395e1a02e",
+      "name": "Alert?."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://motor-docs-api:8000/extract",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1280,
+        -128
+      ],
+      "id": "82cf7df7-68ef-49aa-b6ae-4a96eba223e7",
+      "name": "Call Motor Docs API1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "fQHboRxLaczYvzRq",
+          "name": "Motor docs api key"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Edit Fields').item.json.chat_id }}",
+        "text": "عذراً، لم يصلني أحد الملفات بشكل صحيح. ممكن ترسله مرة ثانية؟ Sorry, one of your files didn't come through. Please send it again.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1504,
+        80
+      ],
+      "id": "a21b5246-a206-41d3-8c26-102dafa448ae",
+      "name": "Send a text message2",
+      "webhookId": "8cb1a9eb-024d-44be-87e2-c8a6b9a97b11",
+      "credentials": {
+        "telegramApi": {
+          "id": "l7hlVhFMq8GasLDR",
+          "name": "Telegram account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "programmer-sandy-starting-minister.trycloudflare.com",
+            "content-length": "968",
+            "accept-encoding": "gzip",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "91.108.5.120",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "NL",
+            "cf-ray": "a5f0f7de8a7570b6-AMS",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-warp-tag-id": "b3c45c8e-a313-4704-9374-08cbdf93a68c",
+            "cf-worker": "trycloudflare.com",
+            "connection": "keep-alive",
+            "content-type": "application/json",
+            "x-forwarded-for": "91.108.5.120",
+            "x-forwarded-proto": "https"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "update_id": 952798098,
+            "message": {
+              "message_id": 2,
+              "from": {
+                "id": 1250474970,
+                "is_bot": false,
+                "first_name": "..",
+                "username": "shshshsh151",
+                "language_code": "en"
+              },
+              "chat": {
+                "id": 1250474970,
+                "first_name": "..",
+                "username": "shshshsh151",
+                "type": "private"
+              },
+              "date": 1795445109,
+              "photo": [
+                {
+                  "file_id": "AgACAgUAAxkBAAMCawRRdXgonTXzfjdSO2YhwOTZdAQAApwWaxu7PCBUihjXuWlAD4wBAAMCAANzAAM9BA",
+                  "file_unique_id": "AQADnBZrG7s8IFR4",
+                  "file_size": 840,
+                  "width": 42,
+                  "height": 90
+                },
+                {
+                  "file_id": "AgACAgUAAxkBAAMCawRRdXgonTXzfjdSO2YhwOTZdAQAApwWaxu7PCBUihjXuWlAD4wBAAMCAANtAAM9BA",
+                  "file_unique_id": "AQADnBZrG7s8IFRy",
+                  "file_size": 8426,
+                  "width": 148,
+                  "height": 320
+                },
+                {
+                  "file_id": "AgACAgUAAxkBAAMCawRRdXgonTXzfjdSO2YhwOTZdAQAApwWaxu7PCBUihjXuWlAD4wBAAMCAAN4AAM9BA",
+                  "file_unique_id": "AQADnBZrG7s8IFR9",
+                  "file_size": 30384,
+                  "width": 369,
+                  "height": 800
+                },
+                {
+                  "file_id": "AgACAgUAAxkBAAMCawRRdXgonTXzfjdSO2YhwOTZdAQAApwWaxu7PCBUihjXuWlAD4wBAAMCAAN5AAM9BA",
+                  "file_unique_id": "AQADnBZrG7s8IFR-",
+                  "file_size": 36754,
+                  "width": 590,
+                  "height": 1280
+                }
+              ]
+            }
+          },
+          "webhookUrl": "https://programmer-sandy-starting-minister.trycloudflare.com/webhook-test/telegram-intake",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Private chat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Call Motor Docs API1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI output": {
+      "main": [
+        [
+          {
+            "node": "Rules engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules engine": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build reply": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat input": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_case_status": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_base ·": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "knowledge_base ·",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Private chat?": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Recheck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck": {
+      "main": [
+        [
+          {
+            "node": "Latest message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Latest message?": {
+      "main": [
+        [
+          {
+            "node": "Build reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Should alert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Staff alert": {
+      "main": [
+        [
+          {
+            "node": "Case files.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Case files.": {
+      "main": [
+        [
+          {
+            "node": "Photo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo?": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should alert?": {
+      "main": [
+        [
+          {
+            "node": "Alert?.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert?.": {
+      "main": [
+        [
+          {
+            "node": "Staff alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Motor Docs API1": {
+      "main": [
+        [
+          {
+            "node": "Parse AI output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "79296bf4-695d-456d-9f75-bf7a75f599cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a5a4116497df964a3135187aa89a3b0b1d1624c5dee1e12088fd5b75932422f0"
+  },
+  "nodeGroups": [],
+  "id": "PQ3B4P1ng7NHGlkM",
+  "tags": []
+}

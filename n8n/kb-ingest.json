@@ -1,0 +1,284 @@
+{
+  "name": "Motor Docs – KB ingest",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "84c5fafa-e824-4b89-b55d-33279a36aa84",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -16,
+        -128
+      ],
+      "id": "b3733dd1-0e91-4c91-b050-17a1ebe1a433",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/MDShaddoud/motor-docs-ai/refs/heads/main/kb/motor-insurance-kb.md",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "kb"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        208,
+        -48
+      ],
+      "id": "bb3c78f2-d538-4eb3-9270-85c8ce0d3efb",
+      "name": "Fetch KB"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://mkgusfjgbxkzgfmeudbe.supabase.co/rest/v1/rpc/kb_reset",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        432,
+        -48
+      ],
+      "id": "ed6fa339-a2e9-4c00-95f7-d6d7f6c51297",
+      "name": "Clear KB",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const kb = $('Fetch KB').first().json.kb || '';\nconst sections = kb.split(/\\n(?=## )/).filter(s => s.startsWith('## '));\nreturn sections.map(s => ({\n  json: {\n    section: s.split('\\n')[0].replace('## ', '').trim(),\n    content: s.trim(),\n    source: 'motor-insurance-kb.md'\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        -48
+      ],
+      "id": "826ad6f3-cd5a-41a6-9f00-fdd89c64f6a1",
+      "name": "Split sections"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "kb_chunks",
+          "mode": "list",
+          "cachedResultName": "kb_chunks"
+        },
+        "options": {
+          "queryName": "match_kb"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        -48
+      ],
+      "id": "880e5b19-456a-4961-9bcd-5abe18f1083b",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "zkLHdJixRmXzgcax",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        880,
+        144
+      ],
+      "id": "1b7a2c4c-680e-4e78-afae-77fec4351dcf",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Pm4KDbc6Mr1a6bmT",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.content }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "section",
+                "value": "={{ $json.section }}"
+              },
+              {
+                "name": "source ",
+                "value": "={{ $json.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1024,
+        160
+      ],
+      "id": "be7d1e98-ba3c-481b-a5eb-8b2311b339cc",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 2000,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        368
+      ],
+      "id": "7c3db048-8872-480a-956a-47c749609f70",
+      "name": "Recursive Character Text Splitter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch KB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch KB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch KB": {
+      "main": [
+        [
+          {
+            "node": "Clear KB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear KB": {
+      "main": [
+        [
+          {
+            "node": "Split sections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split sections": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d099cf70-40ba-466b-bae4-7a51d87f3728",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a5a4116497df964a3135187aa89a3b0b1d1624c5dee1e12088fd5b75932422f0"
+  },
+  "nodeGroups": [],
+  "id": "LtxdtuxWBfcTBfsU",
+  "tags": []
+}
