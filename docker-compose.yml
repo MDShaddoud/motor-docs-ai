@@ -1,0 +1,33 @@
+services:
+  motor-docs-api:
+    build: ./api
+    image: motor-docs-api:0.1.2
+    env_file: .env
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.45.7
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_RUNNERS_ENABLED=false
+      - GENERIC_TIMEZONE=Asia/Dubai
+      - TZ=Asia/Dubai
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - WEBHOOK_URL=https://dipping-antonym-smudgy.ngrok-free.dev/
+    volumes:
+      - ../n8n-data:/home/node/.n8n
+    depends_on:
+      motor-docs-api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: http n8n:5678 --url=https://dipping-antonym-smudgy.ngrok-free.dev --log stdout
+    env_file: ngrok.env
+    depends_on:
+      - n8n
+    restart: unless-stopped

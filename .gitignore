@@ -1,0 +1,5 @@
+.env
+ngrok.env
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,26 @@
+# --- secrets: must NEVER enter the image ---
+.env
+.env.*
+*.pem
+*.key
+
+# --- local Python leftovers (rebuilt inside the image anyway) ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# --- not needed at runtime ---
+tests/
+*.ipynb
+.ipynb_checkpoints/
+samples/
+data/
+*.md
+
+# --- version control / editor ---
+.git/
+.gitignore
+.vscode/
+.idea/
