@@ -1,4 +1,6 @@
 """API tests. Gemini is replaced by a fake, so tests are fast, free and always give the same result."""
+from urllib import response
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -86,3 +88,58 @@ def test_wrong_label_real_content_wins(client):
     files = {"file": ("photo.png", JPEG, "image/png")}      # labelled PNG, actually JPEG
     r = client.post("/extract", files=files, headers={"X-API-Key": KEY})
     assert r.json()["file_mime"] == "image/jpeg"
+
+import io
+
+from PIL import Image, ImageDraw, ImageFilter
+
+import app.main as main
+
+
+def make_png(blurred: bool) -> bytes:
+    img = Image.new("RGB", (1000, 630), "white")
+    draw = ImageDraw.Draw(img)
+    for x in range(40, 1000, 40):
+        draw.line(([x, 0], [x, 630]), fill="black", width=3)
+    if blurred:
+        img = img.filter(ImageFilter.GaussianBlur(5))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def test_unclear_image_rejected_before_ai(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
+
+    async def ai_must_not_return(data, mime):
+        raise AssertionError("AI should  be called for a unclear image")
+
+    monkeypatch.setattr(main, "extract_documents", ai_must_not_return)
+
+    client = TestClient(main.app)
+    response = client.post(
+        "/extract",
+        headers={"X-API-Key": "test-key"},
+        files={"file": ("blurry.png", make_png(blurred=True), "image/png")},
+    )
+
+    assert response.status_code == 422
+
+
+def test_clear_image_passes_gate(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
+
+
+    async def fake_ai(data, mime):
+        return {"documents": [], "model": "fake_model"}
+
+    monkeypatch.setattr(main, "extract_documents", fake_ai)
+
+    client = TestClient(main.app)
+    response = client.post(
+        "/extract",
+        headers={"X-API-Key": "test-key"},
+        files={"file": ("sharp.png", make_png(blurred=False), "image/png")},
+
+    )
+    assert response.status_code == 200

@@ -3,18 +3,24 @@
 Every card is stamped "SAMPLE - NOT A REAL DOCUMENT", uses invented
 names, numbers and dates, and copies no real logo or official design.
 It also writes eval/labels.json (the ground truth) automatically.
+Then it makes a HARD copy of every card (blur, rotate, dark, low_res,
+cut_off, glare) in eval/docs_hard with eval/labels_hard.json.
 """
+import io
 import json
 import random
 from datetime import date, timedelta
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 random.seed(42)  # same "random" values every run -> the test set never changes
 
 OUT_DIR = Path("eval/docs")
 LABELS_FILE = Path("eval/labels.json")
+HARD_DIR = Path("eval/docs_hard")
+HARD_LABELS_FILE = Path("eval/labels_hard.json")
+EFFECTS = ["blur", "rotate", "dark", "low_res", "cut_off", "glare"]
 PER_TYPE = 8  # 8 x 3 document types = 24 test documents
 
 FIRST = ["Ahmed", "Omar", "Khalid", "Yousef", "Rami", "Sara", "Lina", "Huda",
@@ -64,9 +70,70 @@ def make_card(title, rows):
     return img
 
 
+# ---------- hard cases: simulate real phone photos ----------
+
+def blur(img, rng):
+    return img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(3.0, 4.5)))
+
+
+def rotate(img, rng):
+    angle = rng.choice([-1, 1]) * rng.uniform(12, 25)
+    return img.rotate(angle, expand=True, fillcolor=(120, 110, 100))
+
+
+def dark(img, rng):
+    return ImageEnhance.Brightness(img).enhance(rng.uniform(0.25, 0.4))
+
+
+def low_res(img, rng):
+    small = img.resize((img.width // 4, img.height // 4))
+    buf = io.BytesIO()
+    small.save(buf, "JPEG", quality=rng.randint(10, 20))  # heavy compression
+    buf.seek(0)
+    return Image.open(buf).convert("RGB").resize(img.size)
+
+
+def cut_off(img, expiry_y):
+    # the photo misses the bottom of the card, so the expiry row is NOT visible
+    return img.crop((0, 0, img.width, expiry_y - 8))
+
+
+def glare(img, rng):
+    over = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    cx, cy = rng.randint(400, 650), rng.randint(180, 300)
+    ImageDraw.Draw(over).ellipse([cx - 260, cy - 120, cx + 260, cy + 120],
+                                 fill=(255, 255, 255, 215))
+    over = over.filter(ImageFilter.GaussianBlur(40))
+    out = img.convert("RGBA")
+    out.alpha_composite(over)
+    return out.convert("RGB")
+
+
+def make_hard_set(cards):
+    """cards: list of (filename, image, truth, expiry_y). One effect per card."""
+    rng = random.Random(7)  # separate generator, so the clean set never changes
+    HARD_DIR.mkdir(parents=True, exist_ok=True)
+    labels = {}
+    for i, (filename, img, truth, expiry_y) in enumerate(cards):
+        effect = EFFECTS[i % len(EFFECTS)]
+        truth = dict(truth, effect=effect)
+        if effect == "cut_off":
+            out = cut_off(img, expiry_y)
+            truth.pop("expiry_date")  # not on the photo -> the AI must NOT return one
+        else:
+            out = {"blur": blur, "rotate": rotate, "dark": dark,
+                   "low_res": low_res, "glare": glare}[effect](img, rng)
+        name = filename.replace(".png", f"_{effect}.png")
+        out.save(HARD_DIR / name)
+        labels[name] = truth
+    HARD_LABELS_FILE.write_text(json.dumps(labels, indent=2), encoding="utf-8")
+    print(f"Created {len(labels)} hard documents in {HARD_DIR} and wrote {HARD_LABELS_FILE}")
+
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     labels = {}
+    cards = []
     n = 0
     for doc_type, title in DOC_TYPES.items():
         for _ in range(PER_TYPE):
@@ -89,11 +156,15 @@ def main():
                 truth["plate_number"] = plate
 
             filename = f"sample_{n:02d}_{doc_type}.png"
-            make_card(DOC_TYPES[doc_type], rows).save(OUT_DIR / filename)
+            card = make_card(DOC_TYPES[doc_type], rows)
+            card.save(OUT_DIR / filename)
             labels[filename] = truth
+            expiry_y = 140 + 70 * (len(rows) - 1)  # expiry is always the last row
+            cards.append((filename, card, truth, expiry_y))
 
     LABELS_FILE.write_text(json.dumps(labels, indent=2), encoding="utf-8")
     print(f"Created {n} sample documents in {OUT_DIR} and wrote {LABELS_FILE}")
+    make_hard_set(cards)
 
 
 if __name__ == "__main__":

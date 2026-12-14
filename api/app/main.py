@@ -9,13 +9,15 @@ import secrets
 
 from fastapi import Depends, FastAPI, Header, HTTPException, UploadFile
 from pydantic import ValidationError
+import io
+from PIL import Image, ImageFilter, ImageOps, ImageStat
 
 from app.extract import ALLOWED_MIME, ExtractionError, extract_documents
 from app.models import Document, ExtractResponse
 
 MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 
-app = FastAPI(title="Motor Docs API", version="0.4.0")
+app = FastAPI(title="Motor Docs API", version="0.5.0")
 
 
 def require_api_key(x_api_key: str | None = Header(default=None)):
@@ -53,6 +55,22 @@ def detect_mime(data: bytes) -> str | None:
     return None  # unknown signature
 
 
+MIN_SHARPNESS = 600
+
+
+def sharpness_score(data: bytes) -> float | None:
+    try:
+        img = Image.open(io.BytesIO(data)).convert("L")
+    except Exception:
+        return None
+
+    width = 1000
+    height = int(img.height * width / img.width)
+    img = img.resize((width, height))
+    img = ImageOps.autocontrast(img, cutoff=1)
+    edges = img.filter(ImageFilter.FIND_EDGES)
+    return ImageStat.Stat(edges).var[0]
+
 @app.post("/extract", response_model=ExtractResponse, dependencies=[Depends(require_api_key)])
 async def extract(file: UploadFile):
     data = await file.read()
@@ -69,11 +87,21 @@ async def extract(file: UploadFile):
         # 415 = Unsupported Media Type: the caller sent something we refuse to process
         raise HTTPException(status_code=415, detail=f"Unsupported file type '{declared}'. Send a photo or PDF.")
 
+    if mime.startswith("image/"):
+        score = sharpness_score(data)
+        if score is not None and score < MIN_SHARPNESS:
+            raise HTTPException(
+                status_code=422,
+                detail="Image too unclear to read safely. Please resend a clearer photo.",
+            )
     try:
         result = await extract_documents(data, mime)
+
     except ExtractionError as e:
         # 502 = the upstream AI service failed, not our own code
         raise HTTPException(status_code=502, detail=f"Extraction failed: {e}")
+
+
 
     # Validate every document the AI returned. Bad ones are counted, not crashed on.
     docs, rejected = [], 0

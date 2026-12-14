@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import sys
 import re
 import requests
 from datetime import datetime
@@ -43,18 +44,23 @@ def normalise(field, value):
 
 
 
-with open('eval/labels.json', encoding='utf-8') as f:
-    labels = json.load(f)
+TEST_SET = sys.argv[1] if len(sys.argv) > 1 else "clean"
 
-print("Documents in the test set :", len(labels))
+if TEST_SET == "hard":
+    LABELS_FILE = "eval/labels_hard.json"
+    DOCS_DIR = Path("eval/docs_hard")
+else:
+    LABELS_FILE = "eval/labels.json"
+    DOCS_DIR = Path("eval/docs")
+
+print("Test set:", TEST_SET)
+
+with open(LABELS_FILE, encoding='utf-8') as f:
+    labels = json.load(f)
 
 for filename, truth in labels.items():
     print(filename, "->", truth['doc_type'])
 
-
-
-
-DOCS_DIR = Path("eval/docs")
 
 found = 0
 missing = []
@@ -80,6 +86,7 @@ if not API_KEY:
     raise SystemExit(1)
 
 result = {}
+resend_requests = []
 
 for filename in labels:
     file_path = DOCS_DIR / filename
@@ -94,8 +101,13 @@ for filename in labels:
             timeout=60
 
         )
+    if response.status_code == 422:
+        resend_requests.append(filename)
+        print(filename, "-> resend requested (image too unclear)")
+        continue
 
     print(filename, "Status:", response.status_code)
+
     result[filename] = response.json()
     time.sleep(4)  # avoid hitting the API too fast
     print(result[filename])
@@ -107,6 +119,7 @@ FIELDS = ["doc_type", "name_on_doc", "expiry_date", "plate_number"]
 correct = {f: 0 for f in FIELDS}
 total = {f: 0 for f in FIELDS}
 hallucination = 0
+failures = []
 
 for filename, truth in labels.items():
     if filename not in result:
@@ -129,6 +142,8 @@ for filename, truth in labels.items():
         total[field] += 1
         if ai_value == true_value:
             correct[field] += 1
+        else:
+            failures.append((filename, field, true_value, ai_value, predicted.get("confidence")))
 
 print("--------results ---------")
 for field in FIELDS:
@@ -140,3 +155,13 @@ for field in FIELDS:
         print(f"{field}: {correct[field]}/{total[field]} = {pct:.0f}%")
 
 print("Hallucinations:", hallucination)
+
+print("--------failures ---------")
+for filename, field, expected, got, conf in failures:
+    print(f"{filename} | {field} | expected: {expected} | got: {got} | confidence: {conf}")
+
+
+print("--- quality gate ---")
+print("Resend requested:", len(resend_requests))
+for name in resend_requests:
+    print("  ", name)

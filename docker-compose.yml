@@ -1,7 +1,7 @@
 services:
   motor-docs-api:
     build: ./api
-    image: motor-docs-api:0.1.2
+    image: motor-docs-api:0.1.3
     env_file: .env
     ports:
       - "8000:8000"
