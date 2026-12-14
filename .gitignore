@@ -3,3 +3,5 @@ ngrok.env
 __pycache__/
 *.pyc
 .pytest_cache/
+eval/docs/
+.vscode/

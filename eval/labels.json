@@ -1,0 +1,12 @@
+{
+    "sample_01.jpg": {
+        "doc_type": "emirates_id",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2027-05-14"
+    },
+    "sample_02.jpg": {
+        "doc_type": "mulkiya",
+        "plate_number": "A12345",
+        "expiry_date": "2026-01-30"
+    }
+}
