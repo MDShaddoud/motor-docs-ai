@@ -1,12 +1,130 @@
 {
-    "sample_01.jpg": {
-        "doc_type": "emirates_id",
-        "name_on_doc": "Ahmed Saleh",
-        "expiry_date": "2027-05-14"
-    },
-    "sample_02.jpg": {
-        "doc_type": "mulkiya",
-        "plate_number": "A12345",
-        "expiry_date": "2026-01-30"
-    }
+  "sample_01_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Yousef Saleh",
+    "expiry_date": "2029-02-27"
+  },
+  "sample_02_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Huda Nasser",
+    "expiry_date": "2029-02-17"
+  },
+  "sample_03_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Rana Saleh",
+    "expiry_date": "2025-03-03"
+  },
+  "sample_04_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Huda Qasim",
+    "expiry_date": "2028-05-17"
+  },
+  "sample_05_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Rana Karim",
+    "expiry_date": "2027-07-09"
+  },
+  "sample_06_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Sara Jaber",
+    "expiry_date": "2027-05-16"
+  },
+  "sample_07_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Rami Karim",
+    "expiry_date": "2029-04-13"
+  },
+  "sample_08_emirates_id.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Khalid Aziz",
+    "expiry_date": "2025-07-18"
+  },
+  "sample_09_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Faisal Saleh",
+    "expiry_date": "2029-02-03"
+  },
+  "sample_10_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Yousef Aziz",
+    "expiry_date": "2025-06-11"
+  },
+  "sample_11_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Nour Hamdan",
+    "expiry_date": "2028-06-20"
+  },
+  "sample_12_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Lina Jaber",
+    "expiry_date": "2025-05-23"
+  },
+  "sample_13_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Huda Mansour",
+    "expiry_date": "2025-06-13"
+  },
+  "sample_14_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Huda Haddad",
+    "expiry_date": "2027-02-18"
+  },
+  "sample_15_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Ziad Hamdan",
+    "expiry_date": "2029-09-05"
+  },
+  "sample_16_driving_license.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Sara Fares",
+    "expiry_date": "2026-12-29"
+  },
+  "sample_17_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Faisal Jaber",
+    "expiry_date": "2028-10-31",
+    "plate_number": "B89840"
+  },
+  "sample_18_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Huda Nasser",
+    "expiry_date": "2027-08-05",
+    "plate_number": "G45382"
+  },
+  "sample_19_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Tariq Saleh",
+    "expiry_date": "2026-04-15",
+    "plate_number": "A51347"
+  },
+  "sample_20_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Faisal Haddad",
+    "expiry_date": "2026-03-09",
+    "plate_number": "K51245"
+  },
+  "sample_21_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Dina Aziz",
+    "expiry_date": "2029-12-17",
+    "plate_number": "H28726"
+  },
+  "sample_22_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Rami Karim",
+    "expiry_date": "2029-03-06",
+    "plate_number": "J80644"
+  },
+  "sample_23_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Rana Darwish",
+    "expiry_date": "2027-03-29",
+    "plate_number": "F38746"
+  },
+  "sample_24_mulkiya.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Dina Haddad",
+    "expiry_date": "2029-03-28",
+    "plate_number": "A24371"
+  }
 }

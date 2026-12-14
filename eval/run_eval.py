@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import re
 import requests
 from datetime import datetime
@@ -13,6 +14,19 @@ def normalise(field, value):
 
     text = str(value).strip().lower()
 
+    if field == "doc_type":
+        text = re.sub(r"[\s\-]+", "_", text)
+        aliases = {
+            "emirates_id": ["emirates_id", "emirates id", "emirates-id", "emiratesid"],
+            "driving_license": ["driving_license", "driving license", "driving-license", "drivinglicense", "drivinglicence", "driving licence", "driving-licence", "driving-licence","driving_licence"],
+            "mulkiya": ["mulkiya", "mulkiyah", "mulkiya document", "mulkiya-doc", "mulkiya doc"],
+            }
+        for official, variants in aliases.items():
+            if text == official or text in variants:
+                return official
+        return text
+
+
     if field == "expiry_date":
         for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
             try:
@@ -25,12 +39,7 @@ def normalise(field, value):
     if field == "plate_number":
         return re.sub(r"[\s\-]", "", text)
 
-
-    if field == "doc_type":
-        return re.sub(r"[\s\-]+", "_", text)
-
     return " ".join(text.split())
-
 
 
 
@@ -88,10 +97,12 @@ for filename in labels:
 
     print(filename, "Status:", response.status_code)
     result[filename] = response.json()
+    time.sleep(4)  # avoid hitting the API too fast
     print(result[filename])
 
 
 FIELDS = ["doc_type", "name_on_doc", "expiry_date", "plate_number"]
+
 
 correct = {f: 0 for f in FIELDS}
 total = {f: 0 for f in FIELDS}
