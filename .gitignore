@@ -7,3 +7,5 @@ eval/docs/
 .vscode/
 eval/docs_hard/
 .venv/
+eval/holdout_clean/
+eval/docs_holdout/

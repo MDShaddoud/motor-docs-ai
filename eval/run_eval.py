@@ -49,11 +49,17 @@ TEST_SET = sys.argv[1] if len(sys.argv) > 1 else "clean"
 if TEST_SET == "hard":
     LABELS_FILE = "eval/labels_hard.json"
     DOCS_DIR = Path("eval/docs_hard")
+elif TEST_SET == "holdout":
+    LABELS_FILE = "eval/labels_holdout.json"
+    DOCS_DIR = Path("eval/docs_holdout")
+elif TEST_SET == "holdout_clean":
+    LABELS_FILE = "eval/labels_holdout_clean.json"
+    DOCS_DIR = Path("eval/holdout_clean")
 else:
     LABELS_FILE = "eval/labels.json"
     DOCS_DIR = Path("eval/docs")
 
-print("Test set:", TEST_SET)
+print(f"Test set: {TEST_SET} (possible values: clean, hard, holdout, holdout_clean)")
 
 with open(LABELS_FILE, encoding='utf-8') as f:
     labels = json.load(f)

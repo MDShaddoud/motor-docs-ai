@@ -1,0 +1,150 @@
+{
+  "sample_01_emirates_id_blur.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Yousef Fares",
+    "expiry_date": "2027-10-27",
+    "effect": "blur"
+  },
+  "sample_02_emirates_id_rotate.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Huda Darwish",
+    "expiry_date": "2028-06-26",
+    "effect": "rotate"
+  },
+  "sample_03_emirates_id_dark.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Ziad Karim",
+    "expiry_date": "2025-01-06",
+    "effect": "dark"
+  },
+  "sample_04_emirates_id_low_res.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Nour Haddad",
+    "expiry_date": "2027-07-10",
+    "effect": "low_res"
+  },
+  "sample_05_emirates_id_cut_off.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Tariq Karim",
+    "effect": "cut_off"
+  },
+  "sample_06_emirates_id_glare.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Maya Aziz",
+    "expiry_date": "2029-03-08",
+    "effect": "glare"
+  },
+  "sample_07_emirates_id_blur.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Tariq Haddad",
+    "expiry_date": "2028-02-16",
+    "effect": "blur"
+  },
+  "sample_08_emirates_id_rotate.png": {
+    "doc_type": "emirates_id",
+    "name_on_doc": "Nour Rahman",
+    "expiry_date": "2025-10-16",
+    "effect": "rotate"
+  },
+  "sample_09_driving_license_dark.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Maya Fares",
+    "expiry_date": "2027-08-03",
+    "effect": "dark"
+  },
+  "sample_10_driving_license_low_res.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Khalid Aziz",
+    "expiry_date": "2029-12-30",
+    "effect": "low_res"
+  },
+  "sample_11_driving_license_cut_off.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Dina Haddad",
+    "effect": "cut_off"
+  },
+  "sample_12_driving_license_glare.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Dina Aziz",
+    "expiry_date": "2027-12-11",
+    "effect": "glare"
+  },
+  "sample_13_driving_license_blur.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Rana Darwish",
+    "expiry_date": "2027-09-09",
+    "effect": "blur"
+  },
+  "sample_14_driving_license_rotate.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Ahmed Darwish",
+    "expiry_date": "2026-04-05",
+    "effect": "rotate"
+  },
+  "sample_15_driving_license_dark.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Rami Saleh",
+    "expiry_date": "2028-12-14",
+    "effect": "dark"
+  },
+  "sample_16_driving_license_low_res.png": {
+    "doc_type": "driving_license",
+    "name_on_doc": "Yousef Jaber",
+    "expiry_date": "2028-06-28",
+    "effect": "low_res"
+  },
+  "sample_17_mulkiya_cut_off.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Dina Nasser",
+    "plate_number": "D25992",
+    "effect": "cut_off"
+  },
+  "sample_18_mulkiya_glare.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Dina Jaber",
+    "expiry_date": "2028-01-23",
+    "plate_number": "E83373",
+    "effect": "glare"
+  },
+  "sample_19_mulkiya_blur.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Nour Qasim",
+    "expiry_date": "2029-06-26",
+    "plate_number": "J72769",
+    "effect": "blur"
+  },
+  "sample_20_mulkiya_rotate.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Rana Karim",
+    "expiry_date": "2026-08-26",
+    "plate_number": "E11215",
+    "effect": "rotate"
+  },
+  "sample_21_mulkiya_dark.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Rami Hamdan",
+    "expiry_date": "2029-12-12",
+    "plate_number": "K70060",
+    "effect": "dark"
+  },
+  "sample_22_mulkiya_low_res.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Maya Karim",
+    "expiry_date": "2026-06-17",
+    "plate_number": "H71165",
+    "effect": "low_res"
+  },
+  "sample_23_mulkiya_cut_off.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Rana Qasim",
+    "plate_number": "A48019",
+    "effect": "cut_off"
+  },
+  "sample_24_mulkiya_glare.png": {
+    "doc_type": "mulkiya",
+    "name_on_doc": "Ziad Haddad",
+    "expiry_date": "2027-06-17",
+    "plate_number": "J43925",
+    "effect": "glare"
+  }
+}

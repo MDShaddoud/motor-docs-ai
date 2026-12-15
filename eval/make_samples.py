@@ -14,7 +14,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-random.seed(42)  # same "random" values every run -> the test set never changes
 
 OUT_DIR = Path("eval/docs")
 LABELS_FILE = Path("eval/labels.json")
@@ -72,23 +71,34 @@ def make_card(title, rows):
 
 # ---------- hard cases: simulate real phone photos ----------
 
+# Effect strengths. "hard" was used to choose the quality threshold;
+# "holdout" uses DIFFERENT values and is only for testing that threshold.
+PROFILES = {
+    "hard":    {"blur": (3.0, 4.5), "rotate": (12, 25), "dark": (0.25, 0.4),
+                "shrink": 4, "jpeg": (10, 20), "seed": 7},
+    "holdout": {"blur": (2.0, 5.5), "rotate": (6, 32), "dark": (0.18, 0.5),
+                "shrink": 3, "jpeg": (6, 30), "seed": 2026},
+}
+P = PROFILES["hard"]
+
+
 def blur(img, rng):
-    return img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(3.0, 4.5)))
+    return img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(*P["blur"])))
 
 
 def rotate(img, rng):
-    angle = rng.choice([-1, 1]) * rng.uniform(12, 25)
+    angle = rng.choice([-1, 1]) * rng.uniform(*P["rotate"])
     return img.rotate(angle, expand=True, fillcolor=(120, 110, 100))
 
 
 def dark(img, rng):
-    return ImageEnhance.Brightness(img).enhance(rng.uniform(0.25, 0.4))
+    return ImageEnhance.Brightness(img).enhance(rng.uniform(*P["dark"]))
 
 
 def low_res(img, rng):
-    small = img.resize((img.width // 4, img.height // 4))
+    small = img.resize((img.width // P["shrink"], img.height // P["shrink"]))
     buf = io.BytesIO()
-    small.save(buf, "JPEG", quality=rng.randint(10, 20))  # heavy compression
+    small.save(buf, "JPEG", quality=rng.randint(*P["jpeg"]))  # heavy compression
     buf.seek(0)
     return Image.open(buf).convert("RGB").resize(img.size)
 
@@ -109,10 +119,12 @@ def glare(img, rng):
     return out.convert("RGB")
 
 
-def make_hard_set(cards):
+def make_hard_set(cards, out_dir=None, labels_file=None):
     """cards: list of (filename, image, truth, expiry_y). One effect per card."""
-    rng = random.Random(7)  # separate generator, so the clean set never changes
-    HARD_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = out_dir or HARD_DIR
+    labels_file = labels_file or HARD_LABELS_FILE
+    rng = random.Random(P["seed"])  # separate generator, so the clean set never changes
+    out_dir.mkdir(parents=True, exist_ok=True)
     labels = {}
     for i, (filename, img, truth, expiry_y) in enumerate(cards):
         effect = EFFECTS[i % len(EFFECTS)]
@@ -124,14 +136,15 @@ def make_hard_set(cards):
             out = {"blur": blur, "rotate": rotate, "dark": dark,
                    "low_res": low_res, "glare": glare}[effect](img, rng)
         name = filename.replace(".png", f"_{effect}.png")
-        out.save(HARD_DIR / name)
+        out.save(out_dir / name)
         labels[name] = truth
-    HARD_LABELS_FILE.write_text(json.dumps(labels, indent=2), encoding="utf-8")
-    print(f"Created {len(labels)} hard documents in {HARD_DIR} and wrote {HARD_LABELS_FILE}")
+    labels_file.write_text(json.dumps(labels, indent=2), encoding="utf-8")
+    print(f"Created {len(labels)} documents in {out_dir} and wrote {labels_file}")
 
 
-def main():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+def main(seed=42, out_dir=OUT_DIR, labels_file=LABELS_FILE):
+    random.seed(seed)
+    out_dir.mkdir(parents=True, exist_ok=True)
     labels = {}
     cards = []
     n = 0
@@ -157,15 +170,25 @@ def main():
 
             filename = f"sample_{n:02d}_{doc_type}.png"
             card = make_card(DOC_TYPES[doc_type], rows)
-            card.save(OUT_DIR / filename)
+            card.save(out_dir / filename)
             labels[filename] = truth
             expiry_y = 140 + 70 * (len(rows) - 1)  # expiry is always the last row
             cards.append((filename, card, truth, expiry_y))
 
-    LABELS_FILE.write_text(json.dumps(labels, indent=2), encoding="utf-8")
-    print(f"Created {n} sample documents in {OUT_DIR} and wrote {LABELS_FILE}")
-    make_hard_set(cards)
+    labels_file.write_text(json.dumps(labels, indent=2), encoding="utf-8")
+    print(f"Created {n} sample documents in {out_dir} and wrote {labels_file}")
+    return cards
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if len(sys.argv) > 1 and sys.argv[1] == "holdout":
+        # New names/dates/plates (seed 2026) AND new effect strengths.
+        # Never use this set to tune the threshold - only to test it.
+        P = PROFILES["holdout"]
+        cards = main(seed=2026, out_dir=Path("eval/holdout_clean"),
+                     labels_file=Path("eval/labels_holdout_clean.json"))
+        make_hard_set(cards, Path("eval/docs_holdout"), Path("eval/labels_holdout.json"))
+    else:
+        make_hard_set(main())
