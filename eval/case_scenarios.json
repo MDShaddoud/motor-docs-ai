@@ -1,0 +1,635 @@
+[
+  {
+    "name": "all_valid_same_name",
+    "expected": "Complete",
+    "why": "baseline: everything correct",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "missing_mulkiya",
+    "expected": "Missing docs",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "missing_licence",
+    "expected": "Missing docs",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "expired_emirates_id",
+    "expected": "Expired doc",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2024-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "expired_licence",
+    "expected": "Expired doc",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2024-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "expired_mulkiya_allowed_at_renewal",
+    "expected": "Complete",
+    "why": "rule: Mulkiya may be expired at renewal",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2024-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "name_mismatch",
+    "expected": "Needs review",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Omar Haddad",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "name_order_swapped",
+    "expected": "Complete",
+    "why": "same person, different word order",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Saleh Ahmed",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "extra_middle_name",
+    "expected": "Complete",
+    "why": "same person, ID shows a middle name",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Mohammed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "name_spelling_variant",
+    "expected": "Needs review",
+    "why": "Mohammed vs Mohamed: a person must confirm",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Mohammed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Mohamed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Mohammed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "low_confidence_id",
+    "expected": "Needs review",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.5,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "unreadable_licence",
+    "expected": "Needs review",
+    "why": "",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": false,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "duplicate_id_sent_twice",
+    "expected": "Complete",
+    "why": "customer sent the same ID twice",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "id_expiry_not_visible",
+    "expected": "Needs review",
+    "why": "PROBE: expiry could not be read - nobody verified the ID is valid",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": null,
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  },
+  {
+    "name": "licence_expiry_wrong_format_expired",
+    "expected": "Needs review",
+    "why": "PROBE: expired date in DD/MM/YYYY format",
+    "docs": [
+      {
+        "doc_type": "Emirates ID",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Driving licence",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "14/05/2024",
+        "plate_number": null,
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      },
+      {
+        "doc_type": "Mulkiya",
+        "side": "single",
+        "name_on_doc": "Ahmed Saleh",
+        "expiry_date": "2030-01-01",
+        "plate_number": "A 12345",
+        "chassis_number": null,
+        "confidence": 0.95,
+        "readable": true,
+        "file_mime": "image/png",
+        "file_id": null
+      }
+    ]
+  }
+]

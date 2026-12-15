@@ -143,3 +143,15 @@ def test_clear_image_passes_gate(monkeypatch):
 
     )
     assert response.status_code == 200
+
+
+
+from app.main import to_iso_date
+
+
+def test_dates_normalised_to_iso():
+    assert to_iso_date("14/05/2024") == "2024-05-14"
+    assert to_iso_date("14-05-2024") == "2024-05-14"
+    assert to_iso_date("2024-05-14") == "2024-05-14"
+    assert to_iso_date("next year") is None
+    assert to_iso_date(None) is None

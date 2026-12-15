@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, UploadFile
 from pydantic import ValidationError
 import io
 from PIL import Image, ImageFilter, ImageOps, ImageStat
+from datetime import datetime
 
 from app.extract import ALLOWED_MIME, ExtractionError, extract_documents
 from app.models import Document, ExtractResponse
@@ -70,6 +71,20 @@ def sharpness_score(data: bytes) -> float | None:
     img = ImageOps.autocontrast(img, cutoff=1)
     edges = img.filter(ImageFilter.FIND_EDGES)
     return ImageStat.Stat(edges).var[0]
+DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y")
+
+
+def to_iso_date(value) -> str | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    for fmt in DATE_FORMATS:
+        try:
+            return datetime.strptime(text, fmt).strftime("%Y-%m-%d")
+        except ValueError:
+            pass
+    return None
+
 
 @app.post("/extract", response_model=ExtractResponse, dependencies=[Depends(require_api_key)])
 async def extract(file: UploadFile):
@@ -106,6 +121,7 @@ async def extract(file: UploadFile):
     # Validate every document the AI returned. Bad ones are counted, not crashed on.
     docs, rejected = [], 0
     for raw in result["documents"]:
+        raw["expiry_date"] = to_iso_date(raw.get("expiry_date"))
         try:
             docs.append(Document.model_validate(raw))
         except ValidationError:
