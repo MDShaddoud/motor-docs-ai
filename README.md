@@ -162,7 +162,57 @@ docker run --rm -v "$PWD/api:/app" -w /app motor-docs-api:0.1.2 \
 
 ---
 
-## Limitations (honest status)
+## Evaluation
+
+The system is tested at two levels: **documents** (does the AI read each document correctly?) and **cases** (does the rules engine reach the right status for a whole application?). All test data is synthetic and every card is stamped "SAMPLE – NOT A REAL DOCUMENT". No real customer data is used.
+
+### Document level: 96 images, 4 test sets
+
+`eval/make_samples.py` generates fake Emirates ID, driving licence and Mulkiya cards, plus "hard" copies that simulate real phone photos: blur, rotation, dark, low resolution, glare, and cut-off (expiry date not visible). `eval/run_eval.py` sends each image to the API, normalises the values (case, spacing, date format) and scores them against the ground truth.
+
+| Test set | Images | Wrong values | Hallucinations | Resend requested | Accuracy on accepted images |
+|---|---|---|---|---|---|
+| Clean | 24 | 0 | 0 | 0 | 100% |
+| Hard (used to choose the threshold) | 24 | 0 | 0 | 8 | 100% |
+| Holdout clean (never seen) | 24 | 0 | 0 | 0 | 100% |
+| Holdout hard (never seen, different strengths) | 24 | 0 | 0 | 8 | 100% |
+
+**What the evaluation found, and the fix**
+
+- Before the fix, 3–4 values were misread on low-resolution images (dates, a name, a plate), and the model still reported **0.85–0.90 confidence**. Model confidence alone could not be trusted.
+- I added an **image quality gate** to the API. It measures text sharpness *before* the AI call. Images below the threshold get `422 – please resend a clearer photo` instead of a guess, and no AI call is paid for.
+- The threshold (600) was chosen on the hard set and then tested, unchanged, on a **held-out set** with new values and different effect strengths. Result: 0 wrong values, and no good image wrongly rejected.
+- On cut-off cards the model returned *no* expiry date rather than inventing one: **0 hallucinations**.
+
+### Case level: false-Complete rate
+
+The most expensive error is a **false Complete**: a case marked ready when it shouldn't be. `eval/run_cases.py` sends 15 business scenarios through the real `process_documents` rules engine in Postgres and cleans up afterwards. The scenarios cover missing documents, expired documents, an expired Mulkiya at renewal (allowed), name mismatches, word-order and spelling variants, low confidence, unreadable documents and duplicates.
+
+| | Correct status | False-Complete |
+|---|---|---|
+| Before the fix | 13/15 | **2/15** |
+| After the fix | 15/15 | **0/15** |
+
+The 2 bugs were these:
+1. An ID with **no readable expiry date** passed as Complete, because expiry was only checked when a date existed.
+2. An **expired licence written as `14/05/2024`** passed as Complete, because non-ISO dates were discarded.
+
+The fix has two layers:
+- A database trigger (`sql/002_flag_missing_expiry.sql`) sends any ID or licence without a readable expiry date to **Needs review**.
+- The API normalises day-first dates (`14/05/2024` → `2024-05-14`) so real dates are never lost. This is covered by a unit test.
+
+### Run it yourself
+
+```bash
+python eval/make_samples.py            # clean + hard sets
+python eval/make_samples.py holdout    # held-out sets
+python eval/run_eval.py clean          # or: hard, holdout, holdout_clean
+python eval/run_cases.py               # needs SUPABASE_DB_URL; deletes its test cases afterwards
+```
+
+### Limitations
+
+
 
 - **Development hosting.** Runs on a laptop behind ngrok. Production deployment (Azure Container Apps) is in progress.
 - **Accuracy not yet measured.** An evaluation suite with a labelled set of fake documents (per-field accuracy) is the next milestone.
