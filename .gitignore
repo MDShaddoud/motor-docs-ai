@@ -8,4 +8,5 @@ eval/docs/
 eval/docs_hard/
 .venv/
 eval/holdout_clean/
-eval/docs_holdout/*key*.txt
+eval/docs_holdout/
+*key*.txt
